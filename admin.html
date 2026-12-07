@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · My Khata</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--card:#ffffff;--card2:#f4f4f5;--ink:#111111;--soft:#666666;--line:#e4e4e7;--on:#ffffff;--sh:0 1px 3px rgba(0,0,0,.06),0 6px 16px rgba(0,0,0,.04);color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0d0d0f;--card:#161618;--card2:#1e1e21;--ink:#ffffff;--soft:#a1a1aa;--line:#2e2e33;--on:#111111;--sh:0 1px 3px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d0d0f;--card:#161618;--card2:#1e1e21;--ink:#ffffff;--soft:#a1a1aa;--line:#2e2e33;--on:#111111;--sh:0 1px 3px rgba(0,0,0,.4);color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.hidden{display:none!important}
+
+/* sign-in */
+#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--card2)}
+.gate-card{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--sh)}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.2px}
+.brand small{display:block;font-size:12px;font-weight:500;color:var(--soft);margin-top:4px}
+label{display:block;font-size:12px;font-weight:600;color:var(--soft);margin:14px 0 6px}
+.input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:14px}
+.input:focus{outline:2px solid var(--ink);outline-offset:1px}
+.input:disabled{background:var(--card2);color:var(--soft)}
+
+/* buttons */
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer;background:var(--ink);color:var(--on);transition:transform .15s ease,opacity .2s ease;white-space:nowrap}
+.btn:hover{opacity:.88}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--ink);border:1px dashed var(--ink)}
+.btn.sm{padding:7px 12px;font-size:12px;border-radius:10px}
+.btn.block{width:100%}
+.msg{min-height:18px;font-size:13px;color:var(--soft);margin-top:10px}
+
+/* app shell */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px 10px;padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.topbar h1{font-size:18px;margin:0;font-weight:800;letter-spacing:-.2px}
+.topbar .sub{font-size:12px;color:var(--soft);margin-top:2px}
+.topbar .sp{flex:1}
+.tabs{max-width:1180px;margin:10px auto 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:var(--card2);color:var(--soft);border-radius:99px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--ink);color:var(--on)}
+main{max-width:1180px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+.pane{display:none}
+.pane.on{display:block}
+
+/* cards, tables */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--sh)}
+.stat .l{font-size:12px;color:var(--soft)}
+.stat .v{font-size:22px;font-weight:800;margin-top:4px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.toolbar .input{flex:1;min-width:200px;width:auto}
+.toolbar select.input{flex:0 0 auto;min-width:170px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);overflow:hidden}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--soft);font-weight:800;background:var(--card2)}
+tbody tr[data-id]{cursor:pointer;transition:background .15s ease}
+tbody tr[data-id]:hover{background:var(--card2)}
+tr:last-child td{border-bottom:0}
+td.wrap{white-space:normal;min-width:140px}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:var(--card2);white-space:nowrap}
+.badge.on{background:var(--ink);color:var(--on);border-color:var(--ink)}
+.badge.warn{background:transparent;border:1px dashed var(--ink)}
+.badge.off{color:var(--soft)}
+.empty{text-align:center;color:var(--soft);padding:32px 16px;white-space:normal}
+.sec-t{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--soft);margin:22px 2px 8px}
+.more{display:flex;justify-content:center;padding:12px}
+.hint{font-size:12px;color:var(--soft);margin:8px 0 0;line-height:1.5}
+.count{font-size:12px;color:var(--soft);margin-top:10px}
+
+/* account sheet */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:600px;max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:var(--sh)}
+@media (min-width:640px){.modal{align-items:center;padding:20px}.sheet{border-radius:18px}}
+.mhead{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.mhead > div:first-child{flex:1;min-width:0}
+.mhead h2{margin:0;font-size:18px;word-break:break-word}
+.msub{font-size:13px;color:var(--soft);margin-top:3px;word-break:break-word}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0}
+.kv > div{background:var(--card2);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--soft)}
+.kv b{display:block;color:var(--ink);font-size:14px;margin-top:3px;word-break:break-word}
+.fsec{border-top:1px solid var(--line);margin-top:18px;padding-top:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row > div{flex:1;min-width:120px}
+.row > .grow0{flex:0 0 auto}
+.row > .btn{flex:0 0 auto}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--on);padding:10px 16px;border-radius:99px;font-size:13px;font-weight:600;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;transition:opacity .25s ease;pointer-events:none;max-width:92vw;text-align:center}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- sign-in -->
+<div id="gate">
+  <div class="gate-card">
+    <div class="brand">Admin Panel<small>My Khata · accounts and subscriptions</small></div>
+    <label for="g-user">Username</label>
+    <input class="input" id="g-user" value="admin" disabled>
+    <label for="g-pw">Password</label>
+    <input class="input" id="g-pw" type="password" autocomplete="current-password" placeholder="Enter admin password">
+    <button class="btn block" id="g-go" type="button" style="margin-top:16px">Sign in</button>
+    <div class="msg" id="g-msg"></div>
+  </div>
+</div>
+
+<!-- admin app -->
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="topbar">
+      <div><h1>Admin Panel</h1><div class="sub">Signed in as <span id="who">admin</span></div></div>
+      <div class="sp"></div>
+      <button class="btn ghost sm" id="theme" type="button">Theme</button>
+      <button class="btn ghost sm" id="refresh" type="button">Refresh</button>
+      <button class="btn sm" id="logout" type="button">Sign out</button>
+    </div>
+    <nav class="tabs">
+      <button class="tab on" data-tab="overview" type="button">Overview</button>
+      <button class="tab" data-tab="users" type="button">Users</button>
+      <button class="tab" data-tab="payments" type="button">Payments</button>
+      <button class="tab" data-tab="shops" type="button">Shops</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="pane on" id="p-overview">
+      <div class="grid" id="stats"></div>
+      <div class="sec-t">Subscriptions expiring in the next 7 days</div>
+      <div class="panel"><div class="tablewrap"><table>
+        <thead><tr><th>Username</th><th>Shop</th><th>Status</th><th>Plan</th><th>Expires</th><th>Devices</th><th>Last active</th><th>Data saved</th></tr></thead>
+        <tbody id="exp-body"></tbody>
+      </table></div></div>
+    </section>
+
+    <section class="pane" id="p-users">
+      <div class="toolbar">
+        <input class="input" id="u-q" type="search" placeholder="Search by username or shop name" autocomplete="off">
+        <select class="input" id="u-f">
+          <option value="all">All accounts</option>
+          <option value="paid">Paid (active)</option>
+          <option value="expiring">Expiring in 7 days</option>
+          <option value="expired">Expired</option>
+          <option value="free">No subscription</option>
+          <option value="blocked">Blocked</option>
+        </select>
+      </div>
+      <div class="panel">
+        <div class="tablewrap"><table>
+          <thead><tr><th>Username</th><th>Shop</th><th>Status</th><th>Plan</th><th>Expires</th><th>Devices</th><th>Last active</th><th>Data saved</th></tr></thead>
+          <tbody id="u-body"></tbody>
+        </table></div>
+        <div class="more hidden" id="u-more"><button class="btn ghost sm" id="u-next" type="button">Load more</button></div>
+      </div>
+      <p class="hint">Click a row to open the account. Customer ledgers, sales and stock are never shown on this page.</p>
+    </section>
+
+    <section class="pane" id="p-payments">
+      <div class="panel"><div class="tablewrap"><table>
+        <thead><tr><th>Date</th><th>Username</th><th>Type</th><th>Plan</th><th>Days</th><th>Amount</th><th>Valid until</th><th>Note</th></tr></thead>
+        <tbody id="pay-body"></tbody>
+      </table></div></div>
+      <div class="count" id="pay-total"></div>
+    </section>
+
+    <section class="pane" id="p-shops">
+      <div class="toolbar"><input class="input" id="s-q" type="search" placeholder="Search by username or shop name" autocomplete="off"></div>
+      <div class="panel"><div class="tablewrap"><table>
+        <thead><tr><th>Username</th><th>Shop</th><th>City</th><th>Country</th><th>Products</th><th>Stock value</th><th>Updated</th><th>Visibility</th><th>Action</th></tr></thead>
+        <tbody id="s-body"></tbody>
+      </table></div></div>
+      <p class="hint">A hidden shop disappears from customer.html straight away. Its data is not deleted.</p>
+    </section>
+  </main>
+</div>
+
+<!-- account sheet -->
+<div class="modal hidden" id="m"><div class="sheet" id="m-body"></div></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---- fixed settings ----
+  var ADMIN_USER  = 'admin';                 // shown in the sign-in box; only the password is typed
+  var ADMIN_EMAIL = 'admin@mykhata.app';     // the Supabase Auth user created in supabase-schema.sql (step 2)
+  var PLANS = {                              // must match the prices in the app (script.js)
+    monthly: { label: 'Monthly', price: 79,  days: 30  },
+    yearly:  { label: 'Yearly',  price: 249, days: 365 }
+  };
+  var PAGE = 50;
+  var ERRS = {
+    user_not_found:  'Account not found.',
+    shop_not_found:  'This account has not published a shop yet.',
+    bad_plan:        'Choose a valid plan.',
+    bad_days:        'Days must be between 1 and 3650.',
+    bad_amount:      'Amount cannot be negative.'
+  };
+
+  // ---- helpers ----
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var money = function (n) { return 'Rs ' + Math.round(Number(n) || 0).toLocaleString('en-US'); };
+  var num = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+  var fmt = function (t) { return t ? new Date(t).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'; };
+  var fmtD = function (t) { return t ? new Date(t).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'; };
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var ymd = function (t) { var d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var daysLeft = function (t) { return t ? Math.ceil((new Date(t).getTime() - Date.now()) / 864e5) : null; };
+  var planLabel = function (p) { return PLANS[p] ? PLANS[p].label : (p || 'None'); };
+  var kindLabel = function (k) { return ({ grant: 'Subscription', manual: 'Date changed', revoke: 'Removed' })[k] || k; };
+  var kv = function (l, v) { return '<div>' + esc(l) + '<b>' + esc(v) + '</b></div>'; };
+  var friendly = function (m) {
+    var k = Object.keys(ERRS).find(function (x) { return m.indexOf(x) > -1; });
+    return k ? ERRS[k] : (m || 'Request failed.');
+  };
+
+  if (!window.supabase || !window.KHATA_CFG) {
+    document.body.innerHTML = '<p style="padding:24px;font-family:sans-serif">config.js or the Supabase library did not load. Keep config.js in the same folder as admin.html.</p>';
+    return;
+  }
+  var sb = window.supabase.createClient(KHATA_CFG.URL, KHATA_CFG.KEY, {
+    auth: { storageKey: 'sb-khata-admin', persistSession: true, autoRefreshToken: true } // separate from the app's session
+  });
+
+  var toastTimer = null;
+  function toast(t) {
+    var el = $('toast');
+    el.textContent = t;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2800);
+  }
+
+  function showGate(msg) {
+    $('app').classList.add('hidden');
+    $('gate').classList.remove('hidden');
+    $('g-msg').textContent = msg || '';
+    $('g-pw').value = '';
+  }
+  function showApp() {
+    $('gate').classList.add('hidden');
+    $('app').classList.remove('hidden');
+  }
+
+  // Every admin call goes through here. The database refuses anyone who is not in the admins table.
+  async function rpc(fn, args) {
+    var r = await sb.rpc(fn, args || {});
+    if (r.error) {
+      var m = String(r.error.message || '');
+      if (m.indexOf('not_admin') > -1) throw new Error('This account is not an admin.');
+      if (/JWT|expired|not_logged_in/i.test(m) || r.error.code === 'PGRST301') {
+        await sb.auth.signOut();
+        showGate('Session ended. Sign in again.');
+        throw new Error('Session ended. Sign in again.');
+      }
+      throw new Error(friendly(m));
+    }
+    return r.data;
+  }
+
+  // ---- sign-in ----
+  async function signIn() {
+    var pw = $('g-pw').value;
+    if (!pw) { $('g-msg').textContent = 'Enter the password.'; return; }
+    var btn = $('g-go');
+    btn.disabled = true;
+    $('g-msg').textContent = 'Signing in…';
+    var r;
+    try {
+      r = await sb.auth.signInWithPassword({ email: ADMIN_EMAIL, password: pw });
+    } catch (e) {
+      r = { error: { message: 'Could not reach the server. Check your internet connection.' } };
+    }
+    btn.disabled = false;
+    if (r.error) {
+      $('g-msg').textContent = /invalid/i.test(r.error.message || '') ? 'Wrong password.' : r.error.message;
+      return;
+    }
+    try {
+      await rpc('admin_stats');
+    } catch (e) {
+      await sb.auth.signOut();
+      $('g-msg').textContent = e.message;
+      return;
+    }
+    enter();
+  }
+
+  function enter() {
+    showApp();
+    loadOverview();
+    loadUsers(true);
+  }
+
+  $('g-go').onclick = signIn;
+  $('g-pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') signIn(); });
+  $('logout').onclick = async function () { await sb.auth.signOut(); showGate('Signed out.'); };
+
+  // keep the session if it is still valid when the page opens
+  (async function boot() {
+    try {
+      var s = await sb.auth.getSession();
+      if (!s.data || !s.data.session) return showGate('');
+      await rpc('admin_stats');
+      enter();
+    } catch (e) {
+      await sb.auth.signOut().catch(function () {});
+      showGate(e.message || '');
+    }
+  })();
+
+  // ---- theme (light / dark) ----
+  var root = document.documentElement;
+  var savedTheme = localStorage.getItem('kh_admin_theme');
+  if (savedTheme) root.setAttribute('data-theme', savedTheme);
+  $('theme').onclick = function () {
+    var cur = root.getAttribute('data-theme');
+    var isDark = cur === 'dark' || (cur !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var next = isDark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('kh_admin_theme', next);
+  };
+
+  // ---- tabs ----
+  var activeTab = 'overview';
+  var TABS = {
+    overview: function () { return loadOverview(); },
+    users:    function () { return loadUsers(true); },
+    payments: function () { return loadPayments(); },
+    shops:    function () { return loadShops(); }
+  };
+  function openTab(name) {
+    activeTab = name;
+    document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === name); });
+    document.querySelectorAll('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'p-' + name); });
+    TABS[name]();
+  }
+  document.querySelectorAll('.tab').forEach(function (b) {
+    b.onclick = function () { openTab(b.dataset.tab); };
+  });
+  $('refresh').onclick = function () { TABS[activeTab](); };
+
+  // ---- status of an account ----
+  function status(r) {
+    if (r.blocked) return ['Blocked', 'warn'];
+    if (!r.plan_expires_at) return ['No subscription', 'off'];
+    var d = daysLeft(r.plan_expires_at);
+    if (d <= 0) return ['Expired', 'off'];
+    if (d <= 7) return ['Expiring soon', 'warn'];
+    return ['Paid', 'on'];
+  }
+
+  function userRow(r) {
+    var st = status(r);
+    return '<tr data-id="' + esc(r.user_id) + '">' +
+      '<td><b>' + esc(r.username) + '</b></td>' +
+      '<td class="wrap">' + esc(r.shop_name || '—') + '</td>' +
+      '<td><span class="badge ' + st[1] + '">' + esc(st[0]) + '</span></td>' +
+      '<td>' + esc(planLabel(r.plan)) + '</td>' +
+      '<td>' + esc(fmtD(r.plan_expires_at)) + '</td>' +
+      '<td>' + num(r.devices) + '</td>' +
+      '<td>' + esc(fmt(r.last_seen)) + '</td>' +
+      '<td>' + esc(fmt(r.data_updated)) + '</td>' +
+    '</tr>';
+  }
+
+  // ---- overview ----
+  async function loadOverview() {
+    try {
+      var s = await rpc('admin_stats');
+      var cards = [
+        ['Accounts', num(s.accounts)],
+        ['Paid now', num(s.paid)],
+        ['Expiring in 7 days', num(s.expiring)],
+        ['Expired', num(s.expired)],
+        ['No subscription', num(s.free)],
+        ['Blocked', num(s.blocked)],
+        ['Shops visible to customers', num(s.shops)],
+        ['Income this month', money(s.revenue_month)],
+        ['Income all time', money(s.revenue_total)]
+      ];
+      $('stats').innerHTML = cards.map(function (c) {
+        return '<div class="stat"><div class="l">' + esc(c[0]) + '</div><div class="v">' + esc(c[1]) + '</div></div>';
+      }).join('');
+
+      var rows = await rpc('admin_list_users', { p_search: '', p_filter: 'expiring', p_limit: 50, p_offset: 0 });
+      $('exp-body').innerHTML = rows.length
+        ? rows.map(userRow).join('')
+        : '<tr><td colspan="8" class="empty">No subscriptions expire in the next 7 days.</td></tr>';
+    } catch (e) { toast(e.message); }
+  }
+
+  // ---- users ----
+  var uS = { q: '', f: 'all', off: 0, seq: 0 };
+  async function loadUsers(reset) {
+    if (reset) {
+      uS.q = $('u-q').value.trim();
+      uS.f = $('u-f').value;
+      uS.off = 0;
+    }
+    var seq = ++uS.seq;
+    try {
+      var rows = await rpc('admin_list_users', { p_search: uS.q, p_filter: uS.f, p_limit: PAGE, p_offset: uS.off });
+      if (seq !== uS.seq) return;
+      var html = rows.map(userRow).join('');
+      if (reset) {
+        $('u-body').innerHTML = html || '<tr><td colspan="8" class="empty">No accounts match.</td></tr>';
+      } else {
+        $('u-body').insertAdjacentHTML('beforeend', html);
+      }
+      uS.off += rows.length;
+      $('u-more').classList.toggle('hidden', rows.length < PAGE);
+    } catch (e) { toast(e.message); }
+  }
+  var qTimer = null;
+  $('u-q').addEventListener('input', function () {
+    clearTimeout(qTimer);
+    qTimer = setTimeout(function () { loadUsers(true); }, 300);
+  });
+  $('u-f').onchange = function () { loadUsers(true); };
+  $('u-next').onclick = function () { loadUsers(false); };
+
+  // ---- payments ----
+  async function loadPayments() {
+    try {
+      var rows = await rpc('admin_list_payments', { p_limit: 200 });
+      $('pay-body').innerHTML = rows.length
+        ? rows.map(function (p) {
+            return '<tr>' +
+              '<td>' + esc(fmt(p.created_at)) + '</td>' +
+              '<td><b>' + esc(p.username) + '</b></td>' +
+              '<td>' + esc(kindLabel(p.kind)) + '</td>' +
+              '<td>' + esc(planLabel(p.plan)) + '</td>' +
+              '<td>' + (p.days == null ? '—' : num(p.days)) + '</td>' +
+              '<td>' + esc(money(p.amount)) + '</td>' +
+              '<td>' + esc(fmtD(p.expires_at)) + '</td>' +
+              '<td class="wrap">' + esc(p.note) + '</td>' +
+            '</tr>';
+          }).join('')
+        : '<tr><td colspan="8" class="empty">No payments logged yet.</td></tr>';
+      var total = rows.filter(function (p) { return p.kind === 'grant'; })
+                      .reduce(function (a, p) { return a + Number(p.amount || 0); }, 0);
+      $('pay-total').textContent = rows.length + ' entries · subscription income in this list: ' + money(total);
+    } catch (e) { toast(e.message); }
+  }
+
+  // ---- shops ----
+  var sTimer = null;
+  async function loadShops() {
+    try {
+      var rows = await rpc('admin_list_shops', { p_search: $('s-q').value.trim() });
+      $('s-body').innerHTML = rows.length
+        ? rows.map(function (s) {
+            return '<tr data-id="' + esc(s.user_id) + '">' +
+              '<td><b>' + esc(s.username) + '</b></td>' +
+              '<td class="wrap">' + esc(s.shop_name) + '</td>' +
+              '<td>' + esc(s.city || '—') + '</td>' +
+              '<td>' + esc(s.country || '—') + '</td>' +
+              '<td>' + num(s.products) + '</td>' +
+              '<td>' + esc(money(s.value)) + '</td>' +
+              '<td>' + esc(fmt(s.updated_at)) + '</td>' +
+              '<td><span class="badge ' + (s.hidden ? 'warn' : 'on') + '">' + (s.hidden ? 'Hidden' : 'Visible') + '</span></td>' +
+              '<td><button class="btn ghost sm" type="button" data-hide="' + esc(s.user_id) + '" data-h="' + (s.hidden ? '0' : '1') + '">' +
+                (s.hidden ? 'Show' : 'Hide') + '</button></td>' +
+            '</tr>';
+          }).join('')
+        : '<tr><td colspan="9" class="empty">No shops published yet.</td></tr>';
+    } catch (e) { toast(e.message); }
+  }
+  $('s-q').addEventListener('input', function () {
+    clearTimeout(sTimer);
+    sTimer = setTimeout(loadShops, 300);
+  });
+  $('s-body').addEventListener('click', async function (e) {
+    var b = e.target.closest('button[data-hide]');
+    if (!b) return;
+    var want = b.dataset.h === '1';
+    b.disabled = true;
+    try {
+      await rpc('admin_set_shop_hidden', { p_user: b.dataset.hide, p_hidden: want });
+      toast(want ? 'Shop hidden from customers.' : 'Shop visible to customers.');
+      loadShops();
+      loadOverview();
+    } catch (err) {
+      toast(err.message);
+      b.disabled = false;
+    }
+  });
+
+  // ---- account sheet ----
+  var modal = $('m'), mb = $('m-body');
+  var cur = null, curRow = null;
+
+  function closeM() {
+    modal.classList.add('hidden');
+    mb.innerHTML = '';
+    cur = null;
+    curRow = null;
+  }
+
+  async function openUser(id) {
+    try {
+      var rows = await rpc('admin_get_user', { p_user: id });
+      if (!rows.length) { toast('Account not found.'); return; }
+      cur = id;
+      drawUser(rows[0]);
+      modal.classList.remove('hidden');
+    } catch (e) { toast(e.message); }
+  }
+
+  async function reloadCurrent() {
+    var id = cur;
+    if (!id) return;
+    loadUsers(true);
+    loadOverview();
+    try {
+      var rows = await rpc('admin_get_user', { p_user: id });
+      if (rows.length && cur === id) drawUser(rows[0]);
+      else closeM();
+    } catch (e) { toast(e.message); }
+  }
+
+  function drawUser(r) {
+    curRow = r;
+    var st = status(r);
+    var d = daysLeft(r.plan_expires_at);
+    mb.innerHTML =
+      '<div class="mhead">' +
+        '<div><h2>' + esc(r.username) + '</h2><div class="msub">' + esc(r.shop_name || 'No shop name yet') + '</div></div>' +
+        '<span class="badge ' + st[1] + '">' + esc(st[0]) + '</span>' +
+        '<button class="btn ghost sm" type="button" data-act="close">Close</button>' +
+      '</div>' +
+      '<div class="kv">' +
+        kv('Plan', planLabel(r.plan)) +
+        kv('Valid until', fmtD(r.plan_expires_at)) +
+        kv('Days left', r.plan_expires_at ? Math.max(0, d) : '—') +
+        kv('Devices', num(r.devices)) +
+        kv('Last active', fmt(r.last_seen)) +
+        kv('Data last saved', fmt(r.data_updated)) +
+        kv('Account created', fmtD(r.created_at)) +
+        kv('Cloud sync', r.blocked ? 'Blocked' : 'Allowed') +
+      '</div>' +
+
+      '<div class="fsec">' +
+        '<div class="sec-t">Grant subscription</div>' +
+        '<div class="row">' +
+          '<div><label for="m-plan">Plan</label><select class="input" id="m-plan">' +
+            '<option value="monthly">Monthly · Rs 79 · 30 days</option>' +
+            '<option value="yearly">Yearly · Rs 249 · 365 days</option>' +
+          '</select></div>' +
+          '<div><label for="m-days">Days</label><input class="input" id="m-days" type="number" min="1" max="3650" value="30"></div>' +
+          '<div><label for="m-amt">Amount (Rs)</label><input class="input" id="m-amt" type="number" min="0" value="79"></div>' +
+        '</div>' +
+        '<label for="m-note">Note (optional)</label>' +
+        '<input class="input" id="m-note" maxlength="200" placeholder="e.g. paid by bank transfer, 12 Dec">' +
+        '<p class="hint">New days are added after the current expiry date, or from today if the plan has already ended. Amount 0 is a free gift and is not counted as income.</p>' +
+        '<div style="margin-top:10px"><button class="btn block" type="button" data-act="grant">Grant subscription</button></div>' +
+      '</div>' +
+
+      '<div class="fsec">' +
+        '<div class="sec-t">Set expiry date</div>' +
+        '<div class="row">' +
+          '<div><label for="m-date">Valid until</label><input class="input" id="m-date" type="date" value="' + (r.plan_expires_at ? ymd(r.plan_expires_at) : '') + '"></div>' +
+          '<div class="grow0"><button class="btn ghost" type="button" data-act="setexp">Save date</button></div>' +
+        '</div>' +
+        '<p class="hint">Changes the date directly. Nothing is counted as income.</p>' +
+      '</div>' +
+
+      '<div class="fsec">' +
+        '<div class="sec-t">Account</div>' +
+        '<div class="row">' +
+          '<button class="btn ghost" type="button" data-act="block">' + (r.blocked ? 'Allow cloud sync' : 'Block cloud sync') + '</button>' +
+          '<button class="btn ghost" type="button" data-act="signout">Sign out all devices</button>' +
+          (r.plan_expires_at ? '<button class="btn danger" type="button" data-act="revoke">Remove subscription</button>' : '') +
+        '</div>' +
+        '<p class="hint">Blocking stops cloud save and sync for this account. The data stays on the user\'s phone. Signed-out devices are logged out within about a minute.</p>' +
+      '</div>';
+
+    var sel = $('m-plan');
+    sel.onchange = function () {
+      $('m-days').value = PLANS[sel.value].days;
+      $('m-amt').value = PLANS[sel.value].price;
+    };
+  }
+
+  mb.addEventListener('click', async function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b || !cur) return;
+    var act = b.dataset.act;
+    if (act === 'close') { closeM(); return; }
+
+    b.disabled = true;
+    try {
+      if (act === 'grant') {
+        var days = Number($('m-days').value);
+        var amtRaw = $('m-amt').value;
+        if (!(days >= 1)) throw new Error('Enter valid days.');
+        var exp = await rpc('admin_grant', {
+          p_user: cur,
+          p_plan: $('m-plan').value,
+          p_days: days,
+          p_amount: amtRaw === '' ? null : Number(amtRaw),
+          p_note: $('m-note').value.trim()
+        });
+        toast('Subscription added. Valid until ' + fmtD(exp) + '.');
+      }
+      else if (act === 'setexp') {
+        var v = $('m-date').value;
+        if (!v) throw new Error('Pick a date first.');
+        var parts = v.split('-').map(Number);
+        var iso = new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59).toISOString();
+        await rpc('admin_set_expiry', { p_user: cur, p_expires: iso });
+        toast('Expiry date saved.');
+      }
+      else if (act === 'revoke') {
+        if (!confirm('Remove this subscription now?')) return;
+        await rpc('admin_set_expiry', { p_user: cur, p_expires: null });
+        toast('Subscription removed.');
+      }
+      else if (act === 'block') {
+        var want = !curRow.blocked;
+        if (want && !confirm('Block cloud sync for this account? Data stays on the phone.')) return;
+        await rpc('admin_set_blocked', { p_user: cur, p_blocked: want });
+        toast(want ? 'Cloud sync blocked.' : 'Cloud sync allowed.');
+      }
+      else if (act === 'signout') {
+        if (!confirm('Sign out all devices of this account?')) return;
+        var n = await rpc('admin_signout_devices', { p_user: cur });
+        toast('Signed out ' + num(n) + ' device(s).');
+      }
+      await reloadCurrent();
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      b.disabled = false;
+    }
+  });
+
+  // open an account from the users or overview table
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('button, input, select, a')) return;
+    var tr = e.target.closest('tr[data-id]');
+    if (tr) openUser(tr.dataset.id);
+  });
+
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeM(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeM();
+  });
+})();
+</script>
+</body>
+</html>

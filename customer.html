@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Products &amp; Stores · My Khata</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* same tokens as the shop app (index.html) - light and dark */
+:root{--bg:#ffffff;--card:#ffffff;--card2:#f4f4f5;--input:#fafafa;--ink:#111111;--ink-soft:#666666;--line:#e4e4e7;--on:#ffffff;--shadow:0 1px 3px rgba(0,0,0,.06),0 6px 16px rgba(0,0,0,.04);color-scheme:light}
+:root[data-theme="dark"]{--bg:#0d0d0f;--card:#161618;--card2:#1e1e21;--input:#0d0d0f;--ink:#ffffff;--ink-soft:#a1a1aa;--line:#2e2e33;--on:#111111;--shadow:0 1px 3px rgba(0,0,0,.4),0 8px 20px rgba(0,0,0,.3);color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px}
+.bar{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.bar h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.2px}
+.bar .sub{font-size:12px;color:var(--ink-soft);margin-top:2px}
+.bar .sp{flex:1}
+.icon-btn{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;padding:0;flex:0 0 auto;transition:transform .15s ease}
+.icon-btn:active{transform:scale(.96)}
+.icon-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs{max-width:760px;margin:12px auto 0;display:flex;gap:4px;background:var(--card2);padding:4px;border-radius:12px;border:1px solid var(--line)}
+.tab{flex:1;border:0;background:transparent;color:var(--ink-soft);font-weight:600;font-size:13px;padding:9px 6px;border-radius:9px;cursor:pointer;transition:background .2s ease,color .2s ease}
+.tab.on{background:var(--ink);color:var(--on)}
+
+main{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+.note{font-size:12px;color:var(--ink-soft);line-height:1.5;margin:0 0 12px}
+.sec{font-size:13px;font-weight:700;color:var(--ink-soft);margin:18px 2px 8px}
+.totals{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.gt{flex:1;min-width:110px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.gt .l{font-size:11px;color:var(--ink-soft)}
+.gt .v{font-size:19px;font-weight:800;margin-top:3px}
+.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--input);color:var(--ink);font-size:15px;margin-bottom:12px}
+.search:focus,.input:focus{outline:2px solid var(--ink);outline-offset:1px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card2);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;margin-bottom:12px;cursor:pointer}
+
+/* grey boxes (same card style as the app) */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.grid{grid-template-columns:1fr}}
+.box{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.box.clickable{cursor:pointer;transition:transform .15s ease}
+.box.clickable:active{transform:scale(.99)}
+.box.low::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ink)}
+.box .row{display:flex;align-items:center;gap:12px}
+.box .row > div:first-child{flex:1;min-width:0}
+.name{font-weight:700;font-size:15px;word-break:break-word}
+.meta{font-size:12px;color:var(--ink-soft)}
+.km{font-weight:800;font-size:14px;white-space:nowrap}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;align-self:flex-start;border:1px solid var(--line);background:var(--card)}
+.badge.on{background:var(--ink);color:var(--on);border-color:var(--ink)}
+.val{font-weight:700;font-size:13px}
+.empty{text-align:center;color:var(--ink-soft);padding:32px 16px;font-size:14px;grid-column:1/-1}
+
+/* buttons, fields, sheets */
+.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:14px;cursor:pointer;background:var(--ink);color:var(--on);width:100%;transition:opacity .2s ease,transform .15s ease}
+.btn:active{transform:scale(.99)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.small{width:auto;padding:8px 14px;font-size:12px;border-radius:10px}
+.field{margin-top:12px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin:0 0 6px}
+.input{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:var(--input);color:var(--ink);font-size:15px}
+.input:disabled{opacity:.7}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;color:var(--ink-soft);border-radius:9px;padding:9px 6px;font-weight:600;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--on)}
+.idbox{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0 4px}
+.idbox .l{font-size:11px;color:var(--ink-soft)}
+.idbox .v{font-size:22px;font-weight:800;letter-spacing:1px;margin-top:2px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:460px;max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:var(--shadow)}
+@media (min-width:600px){.modal{align-items:center;padding:20px}.sheet{border-radius:18px}}
+.sheet h2{margin:0;font-size:18px}
+.sheet .head{display:flex;align-items:center;gap:10px}
+.sheet .head .sp{flex:1}
+.msg{min-height:18px;font-size:13px;color:var(--ink-soft);margin-top:10px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--on);padding:10px 16px;border-radius:99px;font-size:13px;font-weight:600;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;transition:opacity .25s ease;pointer-events:none;max-width:92vw;text-align:center}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="bar">
+    <div>
+      <h1>Products &amp; Stores</h1>
+      <div class="sub">Shops near you, nearest first</div>
+    </div>
+    <div class="sp"></div>
+    <button class="icon-btn" id="btn-display" type="button" aria-label="Display" title="Display">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <button class="icon-btn" id="btn-account" type="button" aria-label="Account" title="Account">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+    </button>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab on" data-tab="products" type="button">Products</button>
+    <button class="tab" data-tab="stores" type="button">Stores</button>
+    <button class="tab" data-tab="shares" type="button">Shares</button>
+  </nav>
+</header>
+
+<main>
+  <div class="note" id="where">Finding your location…</div>
+
+  <section id="v-products">
+    <div class="totals">
+      <div class="gt"><div class="l">Products</div><div class="v" id="t-prod">0</div></div>
+      <div class="gt"><div class="l">Total stock</div><div class="v" id="t-stock">0</div></div>
+      <div class="gt"><div class="l">Shops</div><div class="v" id="t-shops">0</div></div>
+    </div>
+    <input class="search" id="q" type="search" placeholder="Search product or shop" autocomplete="off">
+    <div id="chip" hidden></div>
+    <div class="grid" id="plist"></div>
+  </section>
+
+  <section id="v-stores" hidden>
+    <div class="totals"><div class="gt"><div class="l">Stores</div><div class="v" id="t-stores">0</div></div></div>
+    <div id="slist"></div>
+  </section>
+
+  <section id="v-shares" hidden>
+    <p class="note">Every store has 1000 shares. Rate per share = store value ÷ 1000. The rate moves when the store value moves.</p>
+    <div class="sec">Stores</div>
+    <div id="sh-list"></div>
+    <div class="sec">Your holdings</div>
+    <div id="sh-hold"></div>
+  </section>
+</main>
+
+<div class="modal" id="m-account" hidden><div class="sheet" id="acc-body"></div></div>
+<div class="modal" id="m-display" hidden><div class="sheet" id="disp-body"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var DOMAIN = '@customers.mykhata.app';   // internal login address, never shown to the customer
+  var RESTOCK = 5;                          // same rule as the app: 5 or less = restock
+  var SH_SHARES = 1000;                     // same as the app
+  var MODE_KEY = 'kh_cust_mode';            // this browser only: light | dark | auto
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var R = function (n) { return 'Rs ' + Math.round(Number(n) || 0).toLocaleString('en-US'); };
+  var hasPos = function (o) { return !!o && o.lat != null && o.lng != null && isFinite(o.lat) && isFinite(o.lng); };
+
+  // ---------- display (light / dark / auto) ----------
+  var darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function currentMode() { return localStorage.getItem(MODE_KEY) || 'light'; }
+  function applyMode() {
+    var mode = currentMode();
+    var dark = mode === 'dark' || (mode === 'auto' && !!(darkQuery && darkQuery.matches));
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.querySelectorAll('#disp-body [data-mode]').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-mode') === mode);
+    });
+  }
+  if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener('change', applyMode);
+
+  // ---------- toast ----------
+  var toastTimer = null;
+  function toast(t) {
+    var el = $('toast');
+    el.textContent = t;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  // ---------- backend ----------
+  if (!window.supabase || !window.KHATA_CFG) {
+    $('where').textContent = 'Could not connect. Check config.js.';
+    return;
+  }
+  var sb = window.supabase.createClient(KHATA_CFG.URL, KHATA_CFG.KEY, {
+    auth: { storageKey: 'sb-khata-customer', persistSession: true, autoRefreshToken: true }
+  });
+
+  var shops = null;        // rows from public_shops(); null = failed
+  var me = null;           // { city, country, lat, lng } from IP
+  var account = null;      // { customer_id, name } when logged in
+  var storeFilter = null;
+
+  // ---------- location and distance ----------
+  function km(a, b) {
+    var T = Math.PI / 180, dLat = (b.lat - a.lat) * T, dLng = (b.lng - a.lng) * T;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * T) * Math.cos(b.lat * T) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function sortedShops() {
+    return (shops || []).map(function (s) {
+      return Object.assign({}, s, { km: hasPos(me) && hasPos(s) ? km(me, s) : null });
+    }).sort(function (a, b) {
+      return (a.km == null) - (b.km == null) || (a.km || 0) - (b.km || 0) || String(a.shop_name).localeCompare(String(b.shop_name));
+    });
+  }
+  async function locate() {
+    var get = async function (u, f) {
+      try {
+        var c = new AbortController();
+        setTimeout(function () { c.abort(); }, 5000);
+        var r = await fetch(u, { signal: c.signal });
+        return r.ok ? f(await r.json()) : null;
+      } catch (e) { return null; }
+    };
+    var g = await get('https://get.geojs.io/v1/ip/geo.json', function (j) {
+      return { city: j.city, country: j.country, lat: parseFloat(j.latitude), lng: parseFloat(j.longitude) };
+    });
+    if (!hasPos(g)) g = await get('https://ipwho.is/', function (j) {
+      return j.success === false ? null : { city: j.city, country: j.country, lat: Number(j.latitude), lng: Number(j.longitude) };
+    });
+    me = hasPos(g) ? g : null;
+    var place = me ? [me.city, me.country].filter(Boolean).join(', ') : '';
+    $('where').textContent = place ? 'Sorted by distance from ' + place + ' (from your IP)' : 'Location not found. Shops are sorted by name.';
+    render();
+  }
+
+  async function loadShops() {
+    try {
+      var r = await sb.rpc('public_shops');
+      if (r.error) throw r.error;
+      shops = r.data || [];
+    } catch (e) { shops = null; }
+    render();
+  }
+
+  // ---------- products ----------
+  function renderProducts(list) {
+    var prods = [];
+    list.forEach(function (s) {
+      (s.products || []).forEach(function (p) {
+        prods.push({ name: String(p.name || ''), qty: Number(p.qty) || 0, price: Number(p.price) || 0,
+                     shop: s.shop_name, sid: s.username, km: s.km });
+      });
+    });
+    prods.sort(function (a, b) {
+      return (a.km == null) - (b.km == null) || (a.km || 0) - (b.km || 0) || a.name.localeCompare(b.name);
+    });
+    if (storeFilter) prods = prods.filter(function (p) { return p.sid === storeFilter; });
+    var q = $('q').value.trim().toLowerCase();
+    if (q) prods = prods.filter(function (p) { return p.name.toLowerCase().indexOf(q) > -1 || String(p.shop).toLowerCase().indexOf(q) > -1; });
+
+    $('t-prod').textContent = prods.length;
+    $('t-stock').textContent = prods.reduce(function (a, p) { return a + p.qty; }, 0).toLocaleString('en-US');
+    $('t-shops').textContent = list.length;
+
+    var sf = storeFilter && list.filter(function (s) { return s.username === storeFilter; })[0];
+    $('chip').hidden = !sf;
+    $('chip').innerHTML = sf ? '<span class="chip" id="chip-x">Only: ' + esc(sf.shop_name) + '  ✕</span>' : '';
+    if (sf) $('chip-x').onclick = function () { storeFilter = null; render(); };
+
+    $('plist').innerHTML = prods.length ? prods.map(function (p) {
+      var low = p.qty <= RESTOCK;
+      return '<div class="box' + (low ? ' low' : '') + '">' +
+        '<div class="name">' + esc(p.name) + '</div>' +
+        '<div class="meta">' + esc(p.shop) + (p.km != null ? ' · ' + p.km.toFixed(1) + ' km' : '') + '</div>' +
+        '<div class="meta">Stock: ' + p.qty + ' · Rate: ' + R(p.price) + '</div>' +
+        '<span class="badge' + (low ? ' on' : '') + '">' + (low ? 'Restock needed' : 'In stock') + '</span>' +
+        '<div class="val">Value: ' + R(p.qty * p.price) + '</div>' +
+      '</div>';
+    }).join('') : '<div class="empty">' +
+      (shops === null ? 'Shops could not be loaded. Check your internet connection.' :
+        (list.length ? 'No product found.' : 'No shop is registered yet.')) + '</div>';
+  }
+
+  // ---------- stores ----------
+  function storeCard(s, i) {
+    var near = i === 0 && s.km != null;
+    return '<div class="box clickable" data-sid="' + esc(s.username) + '">' +
+      '<div class="row"><div>' +
+        '<div class="name">' + esc(s.shop_name) + (near ? ' <span class="badge on">Nearest</span>' : '') + '</div>' +
+        '<div class="meta">' + esc(s.username) + ' · ' + esc([s.city, s.country].filter(Boolean).join(', ') || 'Location unknown') + '</div>' +
+        '<div class="meta">' + (s.products || []).length + ' products</div>' +
+      '</div>' +
+      '<div class="km">' + (s.km != null ? s.km.toFixed(1) + ' km' : '') + '</div></div>' +
+    '</div>';
+  }
+  function renderStores(list) {
+    $('t-stores').textContent = list.length;
+    var near = list.filter(function (s) { return s.km != null; });
+    var far = list.filter(function (s) { return s.km == null; });
+    $('slist').innerHTML = list.length
+      ? near.map(storeCard).join('') + (far.length ? '<div class="sec">Location unknown</div>' + far.map(storeCard).join('') : '')
+      : '<div class="empty">' + (shops === null ? 'Stores could not be loaded.' : 'No store is registered yet.') + '</div>';
+  }
+
+  // ---------- shares (read only in the customer page) ----------
+  function renderShares(list) {
+    $('sh-list').innerHTML = list.length ? list.map(function (s) {
+      var rate = (Number(s.value) || 0) / SH_SHARES;
+      return '<div class="box">' +
+        '<div class="name">' + esc(s.shop_name) + '</div>' +
+        '<div class="meta">' + esc(s.username) + ' · ' + esc([s.city, s.country].filter(Boolean).join(', ') || 'Location unknown') + '</div>' +
+        '<span class="badge on">' + R(rate) + ' per share</span>' +
+        '<div class="meta">Total shares: ' + SH_SHARES.toLocaleString('en-US') + ' · Store value: ' + R(s.value) + '</div>' +
+      '</div>';
+    }).join('') : '<div class="empty">' + (shops === null ? 'Shares could not be loaded.' : 'No store is registered yet.') + '</div>';
+
+    $('sh-hold').innerHTML = account
+      ? '<div class="box"><div class="meta">You do not hold any shares yet.</div></div>'
+      : '<div class="box"><div class="meta">Log in to see your holdings.</div></div>';
+  }
+
+  function render() {
+    var list = sortedShops();
+    renderProducts(list);
+    renderStores(list);
+    renderShares(list);
+  }
+
+  // ---------- tabs ----------
+  function setView(name) {
+    document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === name); });
+    $('v-products').hidden = name !== 'products';
+    $('v-stores').hidden = name !== 'stores';
+    $('v-shares').hidden = name !== 'shares';
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.tab').forEach(function (b) {
+    b.onclick = function () { setView(b.dataset.tab); };
+  });
+  $('q').addEventListener('input', render);
+  $('slist').addEventListener('click', function (e) {
+    var el = e.target.closest('[data-sid]');
+    if (!el) return;
+    storeFilter = el.getAttribute('data-sid');
+    setView('products');
+    render();
+  });
+
+  // ---------- account ----------
+  function idOf(a) { return String(a.customer_id || '').toUpperCase(); }
+  function validId(v) { return /^[a-z]{3}\d{3}$/i.test(String(v || '').trim()); }
+
+  async function loadAccount() {
+    try {
+      var r = await sb.rpc('customer_me');
+      account = (!r.error && r.data && r.data[0]) ? r.data[0] : null;
+    } catch (e) { account = null; }
+  }
+
+  async function createAccount(pw) {
+    // the server makes a free ID; if it is taken or a step fails, try again with another ID
+    for (var i = 0; i < 3; i++) {
+      var idr = await sb.rpc('customer_make_id');
+      if (idr.error || !idr.data) throw new Error('Could not create an account. Check your internet connection.');
+      var id = String(idr.data);
+      var r = await sb.auth.signUp({
+        email: id + DOMAIN,
+        password: pw,
+        options: { data: { kind: 'customer', customer_id: id, name: id } }
+      });
+      if (!r.error) {
+        if (!r.data || !r.data.session) throw new Error('Account created, but login needs email confirmation. Turn off "Confirm email" in Supabase.');
+        return id;
+      }
+      if (!/already|registered|exists|database|saving|duplicate/i.test(r.error.message || '')) throw new Error(r.error.message);
+    }
+    throw new Error('Could not create an account. Please try again.');
+  }
+
+  async function login(id, pw) {
+    var r = await sb.auth.signInWithPassword({ email: id.toLowerCase() + DOMAIN, password: pw });
+    if (r.error) throw new Error(/invalid/i.test(r.error.message || '') ? 'Wrong ID or password.' : r.error.message);
+  }
+
+  async function logout() {
+    try { await sb.auth.signOut(); } catch (e) {}
+    account = null;
+    closeAccount();
+    render();
+    toast('Logged out.');
+  }
+
+  function openAccount() {
+    drawAccount();
+    $('m-account').hidden = false;
+  }
+  function closeAccount() {
+    $('m-account').hidden = true;
+    $('acc-body').innerHTML = '';
+  }
+
+  function drawAccount(mode, newId) {
+    var body = $('acc-body');
+    if (account && !newId) {
+      body.innerHTML =
+        '<div class="head"><h2>Your account</h2><div class="sp"></div>' +
+          '<button class="btn small ghost" type="button" id="acc-close">Close</button></div>' +
+        '<div class="idbox"><div class="l">Your ID</div><div class="v">' + esc(idOf(account)) + '</div></div>' +
+        '<div class="field"><label for="acc-name">Name</label>' +
+          '<div class="head"><input class="input" id="acc-name" maxlength="40" disabled value="' + esc(account.name) + '">' +
+          '<button class="btn small ghost" type="button" id="acc-edit">Edit</button></div></div>' +
+        '<div class="field"><button class="btn ghost" type="button" id="acc-out">Log out</button></div>' +
+        '<div class="msg" id="acc-msg"></div>';
+      $('acc-close').onclick = closeAccount;
+      $('acc-out').onclick = logout;
+      $('acc-edit').onclick = saveOrEditName;
+      return;
+    }
+
+    if (newId) {
+      body.innerHTML =
+        '<div class="head"><h2>Account created</h2><div class="sp"></div>' +
+          '<button class="btn small ghost" type="button" id="acc-close">Close</button></div>' +
+        '<p class="note" style="margin-top:12px">Keep this ID. You need it with your password to log in again on another device.</p>' +
+        '<div class="idbox"><div class="l">Your ID</div><div class="v">' + esc(newId.toUpperCase()) + '</div></div>' +
+        '<div class="field"><button class="btn" type="button" id="acc-done">Continue</button></div>';
+      $('acc-close').onclick = closeAccount;
+      $('acc-done').onclick = async function () { await loadAccount(); drawAccount(); render(); };
+      return;
+    }
+
+    var m = mode || 'new';
+    body.innerHTML =
+      '<div class="head"><h2>Account</h2><div class="sp"></div>' +
+        '<button class="btn small ghost" type="button" id="acc-close">Close</button></div>' +
+      '<div class="seg" style="margin-top:14px">' +
+        '<button type="button" data-auth="new" class="' + (m === 'new' ? 'on' : '') + '">New account</button>' +
+        '<button type="button" data-auth="login" class="' + (m === 'login' ? 'on' : '') + '">Log in</button>' +
+      '</div>' +
+      (m === 'new'
+        ? '<p class="note" style="margin-top:12px">Only a password is needed. Your ID is made for you.</p>' +
+          '<div class="field"><label for="new-pw">Password (at least 6 characters)</label>' +
+          '<input class="input" id="new-pw" type="password" autocomplete="new-password"></div>' +
+          '<div class="field"><button class="btn" type="button" id="new-go">Create account</button></div>'
+        : '<div class="field"><label for="li-id">Your ID</label>' +
+          '<input class="input" id="li-id" autocomplete="username" placeholder="e.g. bhd338"></div>' +
+          '<div class="field"><label for="li-pw">Password</label>' +
+          '<input class="input" id="li-pw" type="password" autocomplete="current-password"></div>' +
+          '<div class="field"><button class="btn" type="button" id="li-go">Log in</button></div>') +
+      '<div class="msg" id="acc-msg"></div>';
+
+    $('acc-close').onclick = closeAccount;
+    body.querySelectorAll('[data-auth]').forEach(function (b) {
+      b.onclick = function () { drawAccount(b.getAttribute('data-auth')); };
+    });
+    if (m === 'new') $('new-go').onclick = doCreate;
+    else $('li-go').onclick = doLogin;
+  }
+
+  function setMsg(t) { var el = $('acc-msg'); if (el) el.textContent = t || ''; }
+
+  async function doCreate() {
+    var pw = $('new-pw').value;
+    if (pw.length < 6) { setMsg('Password must be at least 6 characters.'); return; }
+    var btn = $('new-go');
+    btn.disabled = true; setMsg('Creating your account…');
+    try {
+      var id = await createAccount(pw);
+      await loadAccount();
+      drawAccount(null, id);
+      render();
+    } catch (e) {
+      setMsg(e.message || 'Could not create the account.');
+      btn.disabled = false;
+    }
+  }
+
+  async function doLogin() {
+    var id = $('li-id').value.trim();
+    var pw = $('li-pw').value;
+    if (!validId(id)) { setMsg('Enter your ID, for example bhd338.'); return; }
+    if (!pw) { setMsg('Enter your password.'); return; }
+    var btn = $('li-go');
+    btn.disabled = true; setMsg('Logging in…');
+    try {
+      await login(id, pw);
+      await loadAccount();
+      if (!account) throw new Error('This ID is not a customer account.');
+      toast('Logged in.');
+      closeAccount();
+      render();
+    } catch (e) {
+      setMsg(e.message || 'Could not log in.');
+      btn.disabled = false;
+    }
+  }
+
+  async function saveOrEditName() {
+    var input = $('acc-name');
+    var btn = $('acc-edit');
+    if (input.disabled) {
+      input.disabled = false;
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+      btn.textContent = 'Save';
+      return;
+    }
+    var name = input.value.trim();
+    if (!name) { setMsg('Name cannot be empty.'); return; }
+    btn.disabled = true;
+    try {
+      var r = await sb.rpc('customer_rename', { p_name: name });
+      if (r.error) throw r.error;
+      account.name = r.data;
+      input.value = r.data;
+      input.disabled = true;
+      btn.textContent = 'Edit';
+      setMsg('Name saved.');
+      toast('Name saved.');
+    } catch (e) {
+      setMsg('Could not save the name. Check your connection.');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  $('btn-account').onclick = openAccount;
+  $('m-account').addEventListener('click', function (e) { if (e.target === $('m-account')) closeAccount(); });
+
+  // ---------- display sheet ----------
+  function openDisplay() {
+    $('disp-body').innerHTML =
+      '<div class="head"><h2>Display</h2><div class="sp"></div>' +
+        '<button class="btn small ghost" type="button" id="disp-close">Close</button></div>' +
+      '<p class="note" style="margin-top:12px">Applies to this browser only.</p>' +
+      '<div class="seg">' +
+        '<button type="button" data-mode="light">Light</button>' +
+        '<button type="button" data-mode="dark">Dark</button>' +
+        '<button type="button" data-mode="auto">Auto</button>' +
+      '</div>';
+    $('disp-close').onclick = closeDisplay;
+    $('disp-body').querySelectorAll('[data-mode]').forEach(function (b) {
+      b.onclick = function () {
+        localStorage.setItem(MODE_KEY, b.getAttribute('data-mode'));
+        applyMode();
+      };
+    });
+    applyMode();
+    $('m-display').hidden = false;
+  }
+  function closeDisplay() { $('m-display').hidden = true; }
+  $('btn-display').onclick = openDisplay;
+  $('m-display').addEventListener('click', function (e) { if (e.target === $('m-display')) closeDisplay(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!$('m-account').hidden) closeAccount();
+    if (!$('m-display').hidden) closeDisplay();
+  });
+
+  // ---------- start ----------
+  applyMode();
+  render();
+  loadShops();
+  locate();
+  (async function boot() {
+    try {
+      var s = await sb.auth.getSession();
+      if (s.data && s.data.session) { await loadAccount(); render(); }
+    } catch (e) {}
+  })();
+})();
+</script>
+</body>
+</html>
